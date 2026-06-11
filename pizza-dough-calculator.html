@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizza Dough Calculator</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/@tabler/icons-webfont/3.31.0/tabler-icons.min.css">
+<style>
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f5f4f1;
+    --color-background-tertiary: #ebe9e4;
+    --color-background-info: #e6f1fb;
+    --color-text-primary: #1a1a18;
+    --color-text-secondary: #5f5e5a;
+    --color-text-tertiary: #888780;
+    --color-text-info: #0c447c;
+    --color-border-tertiary: rgba(0,0,0,0.15);
+    --color-border-secondary: rgba(0,0,0,0.3);
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background-primary: #1a1a18;
+      --color-background-secondary: #2c2c2a;
+      --color-background-tertiary: #232321;
+      --color-background-info: #042c53;
+      --color-text-primary: #f1efe8;
+      --color-text-secondary: #b4b2a9;
+      --color-text-tertiary: #888780;
+      --color-text-info: #85b7eb;
+      --color-border-tertiary: rgba(255,255,255,0.15);
+      --color-border-secondary: rgba(255,255,255,0.3);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-background-tertiary);
+    color: var(--color-text-primary);
+    margin: 0;
+    padding: 1.5rem 1rem 3rem;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 480px;
+    margin: 0 auto;
+    background: var(--color-background-primary);
+    border-radius: var(--border-radius-lg);
+    border: 0.5px solid var(--color-border-tertiary);
+    padding: 1.25rem;
+  }
+  h1 {
+    font-size: 20px;
+    font-weight: 500;
+    margin: 0 0 1.25rem;
+  }
+  label { font-size: 13px; color: var(--color-text-secondary); display: block; margin-bottom: 4px; }
+  input, select, button {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    color: var(--color-text-primary);
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 8px 10px;
+    height: 36px;
+  }
+  input[type="number"], select { width: 100%; }
+  input[type="range"] {
+    width: 100%;
+    height: 4px;
+    padding: 0;
+    border: none;
+    background: var(--color-border-secondary);
+    border-radius: 2px;
+    -webkit-appearance: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--color-text-info);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--color-text-info);
+    border: none;
+    cursor: pointer;
+  }
+  button {
+    width: 100%;
+    background: transparent;
+    cursor: pointer;
+  }
+  button:hover { background: var(--color-background-secondary); }
+  button:active { transform: scale(0.98); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem; }
+  .row-label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .row-label span { font-size: 14px; font-weight: 500; }
+  .hint { font-size: 12px; color: var(--color-text-tertiary); margin-top: 4px; }
+  .card {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 1rem;
+  }
+  .card p:first-child { font-size: 13px; color: var(--color-text-secondary); margin: 0 0 4px; }
+  .card p:last-child { font-size: 24px; font-weight: 500; margin: 0; }
+  .total-card { margin-bottom: 1rem; }
+  .total-card p:last-child { font-size: 20px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2 class="sr-only">Pizza dough calculator: choose a style (New York or Neapolitan) and size, then enter number of pizzas to get flour, water, salt, yeast, sugar and oil amounts based on baker's percentages</h2>
+  <h1>Pizza dough calculator</h1>
+
+  <div class="grid2">
+    <div>
+      <label>Style</label>
+      <select id="style">
+        <option value="ny">New York</option>
+        <option value="neapolitan">Neapolitan</option>
+      </select>
+    </div>
+    <div>
+      <label>Size</label>
+      <select id="size">
+        <option value="12">12"</option>
+        <option value="14" selected>14"</option>
+        <option value="16">16"</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <label>Number of pizzas</label>
+      <input type="number" id="numBalls" value="4" min="1" max="50">
+    </div>
+    <div>
+      <label>Weight per ball (g)</label>
+      <input type="number" id="ballWeight" value="300" min="50" max="1000">
+    </div>
+  </div>
+
+  <div style="margin-bottom:1rem;">
+    <div class="row-label">
+      <label style="margin:0;">Hydration</label>
+      <span id="hydrationOut">60%</span>
+    </div>
+    <input type="range" id="hydration" min="50" max="85" value="60" step="1">
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="row-label">
+        <label style="margin:0;">Salt</label>
+        <span id="saltOut">2.0%</span>
+      </div>
+      <input type="range" id="salt" min="0" max="5" value="2" step="0.1">
+    </div>
+    <div>
+      <label>Yeast type</label>
+      <select id="yeastType">
+        <option value="idy">Instant dry (IDY)</option>
+        <option value="ady">Active dry (ADY)</option>
+        <option value="fresh">Fresh yeast</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="margin-bottom:1rem;">
+    <div class="row-label">
+      <label style="margin:0;">Yeast amount (% of flour)</label>
+      <span id="yeastOut">0.40%</span>
+    </div>
+    <input type="range" id="yeast" min="0.05" max="3" value="0.4" step="0.01">
+    <p class="hint">Lower for long cold ferments (e.g. 0.1-0.3%), higher for same-day dough (1-3%).</p>
+  </div>
+
+  <div id="nyExtras" class="grid2">
+    <div>
+      <div class="row-label">
+        <label style="margin:0;">Sugar</label>
+        <span id="sugarOut">1.0%</span>
+      </div>
+      <input type="range" id="sugar" min="0" max="5" value="1" step="0.1">
+    </div>
+    <div>
+      <div class="row-label">
+        <label style="margin:0;">Oil</label>
+        <span id="oilOut">2.0%</span>
+      </div>
+      <input type="range" id="oil" min="0" max="8" value="2" step="0.1">
+    </div>
+  </div>
+
+  <div class="grid2" style="grid-template-columns: repeat(2, minmax(0,1fr));">
+    <div class="card">
+      <p>Flour</p>
+      <p id="flourOut">0 g</p>
+    </div>
+    <div class="card">
+      <p>Water</p>
+      <p id="waterOut">0 g</p>
+    </div>
+    <div class="card">
+      <p>Salt</p>
+      <p id="saltGramsOut">0 g</p>
+    </div>
+    <div class="card">
+      <p id="yeastLabel">Yeast (IDY)</p>
+      <p id="yeastGramsOut">0 g</p>
+    </div>
+    <div class="card extraCard">
+      <p>Sugar</p>
+      <p id="sugarGramsOut">0 g</p>
+    </div>
+    <div class="card extraCard">
+      <p>Oil</p>
+      <p id="oilGramsOut">0 g</p>
+    </div>
+  </div>
+
+  <div class="card total-card">
+    <p>Total dough weight</p>
+    <p id="totalOut">0 g</p>
+  </div>
+
+</div>
+
+<script>
+const presets = {
+  ny: { hydration: 60, salt: 2, yeast: 0.4, sugar: 1, oil: 2, hasExtras: true },
+  neapolitan: { hydration: 65, salt: 2.8, yeast: 0.2, sugar: 0, oil: 0, tf: 0.063, hasExtras: false }
+};
+
+const nyWeights = { 12: 225, 14: 300, 16: 400 };
+
+function applyPreset() {
+  const style = document.getElementById('style').value;
+  const p = presets[style];
+  document.getElementById('hydration').value = p.hydration;
+  document.getElementById('salt').value = p.salt;
+  document.getElementById('yeast').value = p.yeast;
+  document.getElementById('sugar').value = p.sugar;
+  document.getElementById('oil').value = p.oil;
+  document.getElementById('nyExtras').style.display = p.hasExtras ? 'grid' : 'none';
+  document.querySelectorAll('.extraCard').forEach(el => el.style.display = p.hasExtras ? 'block' : 'none');
+  applySize();
+}
+
+function applySize() {
+  const style = document.getElementById('style').value;
+  const p = presets[style];
+  const size = parseFloat(document.getElementById('size').value);
+  let ballWeight;
+  if (style === 'ny') {
+    ballWeight = nyWeights[size];
+  } else {
+    const area = Math.PI * (size/2) * (size/2);
+    ballWeight = area * p.tf * 28.35;
+  }
+  document.getElementById('ballWeight').value = Math.round(ballWeight);
+  calc();
+}
+
+function calc() {
+  const n = parseFloat(document.getElementById('numBalls').value) || 0;
+  const bw = parseFloat(document.getElementById('ballWeight').value) || 0;
+  const hyd = parseFloat(document.getElementById('hydration').value);
+  const saltPct = parseFloat(document.getElementById('salt').value);
+  const yeastPct = parseFloat(document.getElementById('yeast').value);
+  const yeastType = document.getElementById('yeastType').value;
+  const style = document.getElementById('style').value;
+  const hasExtras = presets[style].hasExtras;
+  const sugarPct = hasExtras ? parseFloat(document.getElementById('sugar').value) : 0;
+  const oilPct = hasExtras ? parseFloat(document.getElementById('oil').value) : 0;
+
+  document.getElementById('hydrationOut').textContent = hyd + '%';
+  document.getElementById('saltOut').textContent = saltPct.toFixed(1) + '%';
+  document.getElementById('yeastOut').textContent = yeastPct.toFixed(2) + '%';
+  document.getElementById('sugarOut').textContent = sugarPct.toFixed(1) + '%';
+  document.getElementById('oilOut').textContent = oilPct.toFixed(1) + '%';
+
+  const totalDough = n * bw;
+  const denom = 1 + hyd/100 + saltPct/100 + yeastPct/100 + sugarPct/100 + oilPct/100;
+  const flour = totalDough / denom;
+  const water = flour * hyd/100;
+  const saltG = flour * saltPct/100;
+  const sugarG = flour * sugarPct/100;
+  const oilG = flour * oilPct/100;
+  let yeastG = flour * yeastPct/100;
+
+  let yeastLabel = 'Yeast (IDY)';
+  if (yeastType === 'ady') {
+    yeastLabel = 'Yeast (ADY)';
+    yeastG = yeastG * 1.25;
+  } else if (yeastType === 'fresh') {
+    yeastLabel = 'Yeast (fresh)';
+    yeastG = yeastG * 3;
+  }
+
+  document.getElementById('flourOut').textContent = Math.round(flour) + ' g';
+  document.getElementById('waterOut').textContent = Math.round(water) + ' g';
+  document.getElementById('saltGramsOut').textContent = saltG.toFixed(1) + ' g';
+  document.getElementById('yeastLabel').textContent = yeastLabel;
+  document.getElementById('yeastGramsOut').textContent = yeastG.toFixed(2) + ' g';
+  document.getElementById('sugarGramsOut').textContent = sugarG.toFixed(1) + ' g';
+  document.getElementById('oilGramsOut').textContent = oilG.toFixed(1) + ' g';
+  document.getElementById('totalOut').textContent = Math.round(totalDough) + ' g';
+}
+
+document.getElementById('style').addEventListener('change', applyPreset);
+document.getElementById('size').addEventListener('change', applySize);
+['numBalls','ballWeight','hydration','salt','yeast','yeastType','sugar','oil'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calc);
+  document.getElementById(id).addEventListener('change', calc);
+});
+
+applyPreset();
+</script>
+</body>
+</html>
